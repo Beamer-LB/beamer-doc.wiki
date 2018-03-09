@@ -186,7 +186,9 @@ make
 Running the Mux
 ---------------
 
-Finally, you will need a Click config file to run the mux. A simple config with a static ARP table would look like this:
+Finally, you will need a Click config file to run the mux. The element that loadbalances and encapsulates incoming packets is called BeamerMux. It must be placed downstream of an element that checks and marks the packets' IP header.
+
+A simple config with a static ARP table would look like this:
 
 ~~~
 FromNetmapDevice(netmap:<interface>, BURST 256) -> MarkMACHeader -> CheckIPHeader2(14) -> mux::BeamerMux(ZK <ZooKeeper IP>:2181) -> ethFix::EtherFixer(IP 1.2.3.4, ETH <interface MAC>) -> ToNetmapDevice(netmap:<interface>);
