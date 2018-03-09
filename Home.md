@@ -154,16 +154,52 @@ make
 make install
 ~~~
 
-Finally load the modules:
+Finally load the modules and configure the NIC:
 ~~~
 modprobe netmap
 modprobe <NIC driver>
+ethtool -K <interface> lro off
+ethtool -K <interface> gro off
+ethtool -K <interface> gso off
+ethtool -A <interface> rx off
+ethtool -A <interface> tx off
 ~~~
 
-FastClick
----------
+Building the mux
+----------------
 
-The code for the Mux can be obtained as follows:
+The code for the mux can be obtained as follows:
 ~~~
-git clone 
+git clone git@github.com:Beamer-LB/fastclick.git
+cd fastclick/elements/local/
+git clone git@github.com:Beamer-LB/clickityclack.git
+git clone git@github.com:Beamer-LB/beamer-click.git
+~~~
+
+Finally, configure FastClick and build it:
+~~~
+./configure --with-netmap=<path to netmap> --enable-netmap-pool --enable-multithread --disable-linuxmodule --enable-intel-cpu --enable-user-multithread --verbose --enable-select=poll CFLAGS="-O3" CXXFLAGS="-std=gnu++11 -O3"  --disable-dynamic-linking --enable-poll --enable-bound-port-transfer --enable-local --enable-zerocopy --enable-batch --enable-local
+make elemlist
+make
+~~~
+
+Running the Mux
+---------------
+
+Finally, you will need a Click config file to run the mux. A simple config with a static ARP table would look like this:
+
+~~~
+FromNetmapDevice(netmap:<interface>, BURST 256) -> MarkMACHeader -> CheckIPHeader2(14) -> mux::BeamerMux(ZK <ZooKeeper IP>:2181) -> ethFix::EtherFixer(IP 1.2.3.4, ETH <interface MAC>) -> ToNetmapDevice(netmap:<interface>);
+
+ControlSocket("TCP", 3425);
+~~~
+
+You can run it as follows:
+~~~
+<path to FastClick>/userlevel/click <filename>
+~~~
+
+After starting Click, populate the ARP table:
+~~~
+echo "write ethFix.insert <DIP IP> <DIP MAC>" | ncat 127.0.0.1 3425
 ~~~
