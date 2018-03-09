@@ -5,7 +5,7 @@ These pages are under construction. Please see our [paper](http://nets.cs.pub.ro
 To get started using Beamer, you'll need:
  * One or more content servers (e.g. Apache Web Server)
  * One or more Muxes
- * A controller and a small ZooKeeper cluster (1 machine will also work, but won't offer fault tolerance)
+ * A controller and a small ZooKeeper cluster (1+ machines)
 
 First things first
 ==================
@@ -22,6 +22,9 @@ Setting up the servers
 
 The servers need to be running a patched MPTCP kernel along with a kernel module that handles decapsulation and daisy chaining.
 
+Building and installing the kernel
+----------------------------------
+
 The patched kernel can be obtained from our repo:
 ~~~
 git clone git@github.com:Beamer-LB/mptcp.git
@@ -36,4 +39,97 @@ make modules_install
 make install
 ~~~
 
-The kernel module can be 
+Building and installing the module
+----------------------------------
+
+Next, obtain the kernel module:
+~~~
+git clone git@github.com:Beamer-LB/beamer-mod.git
+~~~
+Edit the makefile and have `KDIR` point to your kernel source tree. Then:
+~~~
+make
+make install
+~~~
+Finally, pick a unique id for the machine (greater than 1024) and configure the machine:
+~~~
+# Insert the module
+modprobe beamer vip=<VIP> ring_size=<ring size> dip=<server's direct IP> id=$<ID>
+# Specify what service is subject to load balancing
+echo <service port> > /sys/mplb/add_srv
+# Set the MTU to a slightly higher value
+ifconfig <interface> mtu 1600
+# Configure daisy chaining
+sysctl -w net.ipv4.ip_forward=1
+echo <timeout in seconds> > /sys/mplb/daisy_timeout
+# Add MPTCP load balancing support (optional)
+echo mplb > /proc/sys/net/mptcp/mptcp_path_manager
+~~~
+
+Setting up the control plane
+============================
+
+Setting up ZooKeeper
+--------------------
+
+You can obtain ZooKeeper from here: [link](http://apache.javapipe.com/zookeeper/zookeeper-3.4.10/zookeeper-3.4.10.tar.gz). (Beamer was tested with version 3.4.10, but other ZooKeeper versions are very likely to work as well.)
+
+You can deploy a one-node ZooKeeper cluster with the default configuration. Simply run:
+~~~
+bin/zkServer.sh start
+~~~
+See [this page](https://zookeeper.apache.org/doc/r3.4.10/zookeeperAdmin.html#sc_zkMulitServerSetup) if you would like to setup a multi-node ZooKeeper cluster.
+
+Initial controller setup
+------------------------
+
+The controller can be obtained as follows:
+~~~
+git clone git@github.com:Beamer-LB/beamer-ctrl.git
+~~~
+
+Edit `nbproject/project.properties` and set the jar references. The required jars are part of the ZooKeeper distribution, e.g.:
+~~~
+zookeeper-3.4.10/zookeeper-3.4.10.jar
+zookeeper-3.4.10/lib/netty-3.10.5.Final.jar
+zookeeper-3.4.10/lib/slf4j-log4j12-1.6.1.jar
+zookeeper-3.4.10/lib/log4j-1.2.16.jar
+zookeeper-3.4.10/lib/slf4j-api-1.6.1.jar
+zookeeper-3.4.10/lib/jline-0.9.94.jar
+~~~
+
+Build the controller:
+~~~
+ant
+~~~
+
+Setup the initial ZooNode hierarchy:
+~~~
+java -jar dist/beamer.jar bootstrap <ZooKeeper IPs> <VIP> <ring size>
+~~~
+
+Adding/removing servers
+-----------------------
+
+You can use the controller's  CLI to add or remove servers.
+~~~
+java -jar dist/beamer.jar bootstrap <ZooKeeper IPs> cli
+~~~
+
+Adding a server can be done as follows:
+~~~
+add <DIP> <ID> <weight>
+commit
+~~~
+
+Removing a server can be done as follows:
+~~~
+remove <DIP>
+commit
+~~~
+
+DIP additions and removals can be batched; the commands have no permanent effect until `commit` is called.
+
+Setting up a software mux
+=========================
+
