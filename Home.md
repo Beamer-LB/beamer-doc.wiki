@@ -58,14 +58,14 @@ Finally, pick a unique id for the machine (greater than 1024) and configure the 
 # Insert the module
 modprobe beamer vip=<VIP> ring_size=<ring size> dip=<server's direct IP> id=<ID>
 # Specify what service is subject to load balancing
-echo <service port> > /sys/mplb/add_srv
+echo <service port> > /sys/beamer/add_srv
 # Set the MTU to a slightly higher value
 ifconfig <interface> mtu 1600
 # Configure daisy chaining
 sysctl -w net.ipv4.ip_forward=1
-echo <timeout in seconds> > /sys/mplb/daisy_timeout
+echo 240 > /sys/beamer/daisy_timeout
 # Add MPTCP load balancing support (optional)
-echo mplb > /proc/sys/net/mptcp/mptcp_path_manager
+echo beamer > /proc/sys/net/mptcp/mptcp_path_manager
 ~~~
 
 Setting up the control plane
