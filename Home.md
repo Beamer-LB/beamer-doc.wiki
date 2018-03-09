@@ -16,6 +16,8 @@ Before setting up a Beamer instance, you will have to decide on two parameters:
 
 These two parameters can not be changed without tearing down the instance and creating a new one.
 
+Beamer has a small caveat: packets exiting the muxes are slightly larger due to IPIP encapsulation. This can be worked around by slightly increasing the MTU on all interfaces (instructions below) or by setting up MSS clamping. 
+
 
 Setting up the servers
 ======================
