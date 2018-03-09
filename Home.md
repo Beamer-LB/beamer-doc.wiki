@@ -27,7 +27,7 @@ Building and installing the kernel
 
 The patched kernel can be obtained from our repo:
 ~~~
-git clone git@github.com:Beamer-LB/mptcp.git
+git clone git@github.com:Beamer-LB/mptcp.git --depth 1
 ~~~
 Run `make menuconfig` and configure it as follows:
  * Enable "Networking support->Networking options->TCP/IP networking->MPTCP protocol (MPTCP)"
@@ -72,7 +72,7 @@ Setting up the control plane
 Setting up ZooKeeper
 --------------------
 
-You can obtain ZooKeeper from here: [link](http://apache.javapipe.com/zookeeper/zookeeper-3.4.10/zookeeper-3.4.10.tar.gz). (Beamer was tested with version 3.4.10, but other ZooKeeper versions are very likely to work as well.)
+You can obtain ZooKeeper from [here](http://apache.javapipe.com/zookeeper/zookeeper-3.4.10/zookeeper-3.4.10.tar.gz). (Beamer was tested with version 3.4.10, but other ZooKeeper versions are very likely to work as well.)
 
 You can deploy a one-node ZooKeeper cluster with the default configuration. Simply run:
 ~~~
@@ -128,8 +128,42 @@ remove <DIP>
 commit
 ~~~
 
-DIP additions and removals can be batched; the commands have no permanent effect until `commit` is called.
+DIP additions and removals can be batched; the commands have no effect until `commit` is called.
 
 Setting up a software mux
 =========================
 
+This section describes how to build and run a software Mux on top of netmap.
+
+Building and installing netmap
+------------------------------
+
+You can use whatever kernel and netmap version you want. For convenience, we have provided a fork of netmap that builds against and works well with our patched mptcp kernel:
+~~~
+git clone git@github.com:Beamer-LB/netmap.git
+git clone git@github.com:Beamer-LB/mptcp.git --depth 1
+~~
+
+Make sure that the driver for the dataplane NIC is not be built into your kernel (e.g. CONFIG_IXGBE=n or CONFIG_IXGBE=m). Enable DCA for best performance, if your NIC supports it.
+
+Next, build netmap:
+~~~
+cd LINUX
+./configure --kernel-dir=<path to kernel source>
+make
+make install
+~~~
+
+Finally load the modules:
+~~~
+modprobe netmap
+modprobe <NIC driver>
+~~~
+
+FastClick
+---------
+
+The code for the Mux can be obtained as follows:
+~~~
+git clone 
+~~~
