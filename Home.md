@@ -56,7 +56,7 @@ make install
 Finally, pick a unique id for the machine (greater than 1024) and configure the machine:
 ~~~
 # Insert the module
-modprobe beamer vip=<VIP> ring_size=<ring size> dip=<server's direct IP> id=$<ID>
+modprobe beamer vip=<VIP> ring_size=<ring size> dip=<server's direct IP> id=<ID>
 # Specify what service is subject to load balancing
 echo <service port> > /sys/mplb/add_srv
 # Set the MTU to a slightly higher value
