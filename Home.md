@@ -142,7 +142,7 @@ You can use whatever kernel and netmap version you want. For convenience, we hav
 ~~~
 git clone git@github.com:Beamer-LB/netmap.git
 git clone git@github.com:Beamer-LB/mptcp.git --depth 1
-~~
+~~~
 
 Make sure that the driver for the dataplane NIC is not be built into your kernel (e.g. CONFIG_IXGBE=n or CONFIG_IXGBE=m). Enable DCA for best performance, if your NIC supports it.
 
