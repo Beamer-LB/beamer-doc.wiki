@@ -163,6 +163,7 @@ ethtool -K <interface> gro off
 ethtool -K <interface> gso off
 ethtool -A <interface> rx off
 ethtool -A <interface> tx off
+ifconfig <interface> mtu 1600
 ~~~
 
 Building the mux
